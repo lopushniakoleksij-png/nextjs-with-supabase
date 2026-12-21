@@ -32,8 +32,8 @@ export async function generateMetadata({
   const displayName = slug.replace(/-/g, " ");
 
   return {
-    title: `${displayName} Promo Codes – Verified Discounts`,
-    description: `Find active ${displayName} promo codes, discount codes, and community-rated deals.`,
+    title: `${displayName} Promo Codes – Available Promotions`,
+    description: `Find active ${displayName} promo codes, discount codes, and community-reported deals.`,
   };
 }
 
@@ -117,8 +117,6 @@ export default async function StorePage({
                 ? 0
                 : Math.round((worked / totalVotes) * 100);
 
-            const isTrusted = totalVotes >= 3;
-            const isVerified = totalVotes >= 3 && successRate >= 70;
             const isTopCode = index === 0 && totalVotes >= 3;
 
             return (
@@ -129,7 +127,7 @@ export default async function StorePage({
                 }`}
               >
                 {isTopCode && (
-                  <p className="text-yellow-700 font-bold mb-2">Top Code</p>
+                  <p className="text-yellow-700 font-bold mb-2">Highest ranked listed offer</p>
                 )}
 
                 {promo.title && (
@@ -144,21 +142,14 @@ export default async function StorePage({
                   <p className="text-gray-600 mt-1">{promo.description}</p>
                 )}
 
-                {isVerified ? (
-                  <p className="text-green-600 font-medium mt-2">
-                    Verified Code
-                  </p>
-                ) : isTrusted ? (
-                  <p className="text-orange-600 font-medium mt-2">
-                    Community Rated
-                  </p>
-                ) : (
-                  <p className="text-gray-500 font-medium mt-2">
-                    New / not enough votes yet
-                  </p>
+                <p className="mt-2 text-sm text-gray-600">
+                  {totalVotes > 0
+                    ? "Community-reported outcomes — not independently verified redemptions"
+                    : "No community outcomes reported yet"}
+                </p>
+                {totalVotes > 0 && (
+                  <p>Community-reported success rate: {successRate}%</p>
                 )}
-
-                <p>Success rate: {successRate}%</p>
 
                 <p className="text-sm text-gray-500">
                   Votes: {totalVotes} · Worked: {worked} · Failed: {failed}
