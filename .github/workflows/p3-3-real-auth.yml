@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   real-local-auth:
-    runs-on: ubuntu-latest
+    # Pin an OS supported by the review-locked Playwright browser version.
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - name: Check out current draft P3.3 source
