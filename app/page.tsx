@@ -75,6 +75,9 @@ export default async function HomePage() {
             <a href="#offers" className="transition hover:text-[#146c5b] focus-visible:underline">
               Offers
             </a>
+            <a href="/stores" className="transition hover:text-[#146c5b] focus-visible:underline">
+              Stores
+            </a>
             <a href="#for-businesses" className="transition hover:text-[#146c5b] focus-visible:underline">
               For businesses
             </a>
@@ -123,6 +126,12 @@ export default async function HomePage() {
                 className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#bfd8cc] bg-white px-6 py-3 text-sm font-bold text-[#23483d] transition hover:bg-[#eff8f1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#166e5e]"
               >
                 What we&apos;re building
+              </a>
+              <a
+                href="/stores"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#bfd8cc] px-5 py-3 text-sm font-bold text-[#23483d] underline-offset-4 hover:bg-[#eff8f1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                Browse stores
               </a>
             </div>
             <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs font-semibold text-[#526c60]">
