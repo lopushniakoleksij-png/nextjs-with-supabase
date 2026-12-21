@@ -1,6 +1,5 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import FingerprintInit from "../components/FingerprintInit";
 
 // Offqira is the new public-facing brand and the attached production domain.
 // The old Vercel URL remains usable; canonical marketing links prefer Offqira.
@@ -31,7 +30,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <FingerprintInit />
         {children}
       </body>
     </html>
