@@ -29,6 +29,24 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Inventory production dependency advisories (non-blocking)
+        run: |
+          npm audit --json --omit=dev > /tmp/offqira-prod-audit.json || true
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync("/tmp/offqira-prod-audit.json", "utf8"));
+          const metadata = report.metadata?.vulnerabilities || {};
+          console.log("PRODUCTION_DEPENDENCY_AUDIT_COUNTS=" + JSON.stringify(metadata));
+          for (const [name, finding] of Object.entries(report.vulnerabilities || {})) {
+            if (["critical", "high"].includes(finding.severity)) {
+              console.log("PROD_ADVISORY_REVIEW=" + name + " severity=" + finding.severity + " direct=" + Boolean(finding.isDirect) + " fixAvailable=" + Boolean(finding.fixAvailable));
+            }
+          }
+          if ((metadata.critical || 0) > 0 || (metadata.high || 0) > 0) {
+            console.log("PRODUCTION_ADVISORY_GATE=REVIEW_REQUIRED");
+          }
+          NODE
+
       - name: Test internal authentication return destinations
         run: node --experimental-strip-types --test tests/*.test.mjs
 
