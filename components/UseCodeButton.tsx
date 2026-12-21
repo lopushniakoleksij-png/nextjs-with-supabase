@@ -12,20 +12,11 @@ export default function UseCodeButton({
   const [copied, setCopied] = useState(false);
 
   const handleClick = () => {
-    // Open within the trusted user interaction: opening after an awaited
-    // clipboard permission prompt can be blocked as a popup on iPhone Safari.
-    let fingerprint = "";
-    try {
-      fingerprint = window.localStorage.getItem("fp") || "";
-    } catch {
-      // Browsing and deal navigation remain available if storage is blocked.
-    }
-
-    const destination = fingerprint
-      ? `/go/${promoId}?fp=${encodeURIComponent(fingerprint)}`
-      : `/go/${promoId}`;
-
-    window.open(destination, "_blank", "noopener,noreferrer");
+    // Open within the trusted user interaction: waiting for clipboard permission
+    // before opening a window could trigger popup blocking on iPhone Safari.
+    // Outbound navigation does not need a persistent browser identifier.
+    // The server records a raw intent event, not a verified purchase.
+    window.open(`/go/${promoId}`, "_blank", "noopener,noreferrer");
 
     if (navigator.clipboard?.writeText) {
       void navigator.clipboard.writeText(code).then(
