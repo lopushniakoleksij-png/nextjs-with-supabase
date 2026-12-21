@@ -29,6 +29,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test internal authentication return destinations
+        run: node --experimental-strip-types --test tests/auth-safe-return.test.mjs
+
       - name: Typecheck
         run: npm run typecheck
 
