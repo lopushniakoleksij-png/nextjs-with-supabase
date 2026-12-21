@@ -19,3 +19,14 @@ test("community feedback cannot be represented as verified redemptions", () => {
   assert.match(store, /Community-reported outcomes/);
   assert.doesNotMatch(store, />\s*Verified Code\s*</);
 });
+
+test("visiting public pages does not initialise persistent vote identifiers", () => {
+  const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+  const votes = readFileSync(new URL("../components/VoteButtons.tsx", import.meta.url), "utf8");
+  const openDeal = readFileSync(new URL("../components/UseCodeButton.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(layout, /FingerprintInit/);
+  assert.match(votes, /allowLocalId/);
+  assert.match(votes, /checked=\{allowLocalId\}/);
+  assert.match(votes, /window\.localStorage\.setItem\("fp"/);
+  assert.doesNotMatch(openDeal, /localStorage/);
+});
