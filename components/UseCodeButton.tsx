@@ -11,28 +11,37 @@ export default function UseCodeButton({
 }) {
   const [copied, setCopied] = useState(false);
 
-  const handleClick = async () => {
+  const handleClick = () => {
+    // Open within the trusted user interaction: opening after an awaited
+    // clipboard permission prompt can be blocked as a popup on iPhone Safari.
+    let fingerprint = "";
     try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
+      fingerprint = window.localStorage.getItem("fp") || "";
     } catch {
-      // Clipboard access can be unavailable in some browsers.
+      // Browsing and deal navigation remain available if storage is blocked.
     }
 
-    const fingerprint = localStorage.getItem("fp") || "";
-    const target = fingerprint
+    const destination = fingerprint
       ? `/go/${promoId}?fp=${encodeURIComponent(fingerprint)}`
       : `/go/${promoId}`;
 
-    window.open(target, "_blank", "noopener,noreferrer");
+    window.open(destination, "_blank", "noopener,noreferrer");
+
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(code).then(
+        () => setCopied(true),
+        () => setCopied(false),
+      );
+    }
   };
 
   return (
     <button
+      type="button"
       onClick={handleClick}
       className="bg-black text-white px-3 py-1 mt-3 hover:bg-gray-800 rounded"
     >
-      {copied ? "Copied! Open Deal" : "Use Code"}
+      {copied ? "Code copied" : "Use Code"}
     </button>
   );
 }
