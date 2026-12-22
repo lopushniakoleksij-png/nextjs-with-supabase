@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/p2-synthetic-recovery.yml"
       - "supabase/tests/p2_disposable_backup_restore.sh"
+      - "supabase/tests/p0_readonly_backup_preflight.sql"
       - "supabase/tests/p2_ci_schema.sql"
       - "supabase/migrations/**"
 
