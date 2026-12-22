@@ -1,0 +1,59 @@
+name: Offqira P2 Synthetic Backup and Restore QA
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/p2-synthetic-recovery.yml"
+      - "supabase/tests/p2_disposable_backup_restore.sh"
+      - "supabase/tests/p2_ci_schema.sql"
+      - "supabase/migrations/**"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-recovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: offqira_recovery_source
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d offqira_recovery_source"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: offqira_recovery_source
+      OFFQIRA_CI_DISPOSABLE_ONLY: "yes"
+    steps:
+      - name: Checkout exact PR candidate without persisted GitHub credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install PostgreSQL 17 client utilities
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Rehearse synthetic SQL backup, restore, RLS, permissions and disabled-store safety
+        run: bash supabase/tests/p2_disposable_backup_restore.sh
+
+      - name: Confirm this workflow did not touch production
+        run: |
+          echo "SCOPE=DISPOSABLE_GITHUB_ACTIONS_POSTGRES17"
+          echo "PRODUCTION_EXPORT=NOT_PERFORMED"
+          echo "HOSTED_SUPABASE=NOT_CONNECTED"
+          echo "PRODUCTION_RELEASE=NO_GO"
