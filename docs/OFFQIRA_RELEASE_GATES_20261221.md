@@ -56,3 +56,22 @@ Review-only PR #22 must stay draft. No branch merging, production promotion, liv
 - P3 real local Auth suite PR #18: https://github.com/lopushniakoleksij-png/nextjs-with-supabase/pull/18
 - New integrated branch PR #22: https://github.com/lopushniakoleksij-png/nextjs-with-supabase/pull/22
 - Next.js December 2026 security release: https://nextjs.org/blog/december-2026-security-release
+
+## 22 December 2026 — isolated-preview decision and test coverage
+
+- GitHub account 2FA was enabled by the founder. Recovery/authenticator replacements are a private account-security step; do not record the secret material in this repository.
+- Vercel draft preview builds failed with `Offqira isolation: refusing non-production build against production Supabase`. This is the **intended** fail-closed safeguard, not proof of broken application compilation. Keep it enabled.
+- Vercel project exposes 14 environment variable **names and scopes** across production/preview/development, including privileged database/service-role credentials. Values were not obtained; no Vercel configuration was changed.
+- The connected Promo Supabase account currently lists **two active projects**, one identified as the production application and one distinct project whose purpose is unverified. Do not silently repurpose or delete that second project.
+- Current Supabase Free limits allow two active projects. A new hosted preview branch may incur hourly compute charges. Therefore **hosted database creation is blocked** by the £0/no-paid-branch constraint. It is not acceptable to re-point the preview to any unrelated or production backend.
+- Until a genuinely separate hosted test backend is available, the release test strategy is **disposable local Supabase/Auth on GitHub Actions**, with no production credentials or cross-tenant data. Hosted Vercel previews intentionally remain unavailable. This is not equivalent to accepting a production release.
+- The `p3-3-real-auth.yml` `pull_request.paths` filter was widened to include dependency manifests, authentication, Supabase client, migrations, public and merchant components, and the workflow itself. A dependency-only release candidate must exercise the real local merchant integration suite rather than skip it.
+- At the final candidate SHA, require GitHub CI and P3 local Auth/merchant tests to pass, plus release owner review, before any hosted config change or deployment.
+
+### Separate future choices (none approved by this update)
+
+1. Stay with £0 GitHub-runner tests and no hosted preview while implementing non-hosted readiness work.
+2. Obtain explicit owner approval of a genuinely standalone **free** preview project only after verifying an unused entitlement and confirming which organisation owns it.
+3. If a paid resource is ever proposed, quote its complete cost and secure a separate purchase decision **before** creating it.
+
+The isolated-preview release gate remains **OPEN**. Production and both existing hosted Supabase projects are unchanged.
