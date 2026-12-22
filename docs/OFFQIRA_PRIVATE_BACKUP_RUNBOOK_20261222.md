@@ -38,6 +38,21 @@ Supabase's current CLI guide documents separate **roles**, **schema** and **data
 
 Run against production only as a separately authorised read-only query, using private connection handling. Do not paste its output if it includes unexpected personal information.
 
+## Private destination preparation (safe to perform now)
+
+The committed offline-only check `scripts/backup/check_private_destination.sh` can inspect a directory on the owner's trusted Mac **without connecting to Supabase, accessing credentials, or creating a backup**.
+
+To prepare a separate private directory on that Mac:
+
+```bash
+mkdir -m 700 "$HOME/Offqira-Private-Backups"
+bash scripts/backup/check_private_destination.sh "$HOME/Offqira-Private-Backups"
+```
+
+If the directory already exists, review its permissions rather than overwriting them. The check refuses symlinks, Downloads/Desktop/shared/repository locations, wrong ownership, and access beyond mode 0700. It reports whether `gpg` is installed, but **directory permissions alone do not encrypt data**. Even a passing check does not approve or execute any database export. The backup destination must also be on trusted encrypted storage (for example, appropriately secured FileVault or a dedicated encrypted volume); the encryption method and key custody must be decided privately.
+
+The same check is verified by `tests/backup-private-destination.test.mjs` in draft CI, with no live credentials. It is a path safety test, not a restore test or a full forensic audit.
+
 ## Future manual export procedure (NOT executed)
 
 1. On the approved trusted device, install/verify the reviewed Supabase CLI and PostgreSQL client. Check current help and documentation rather than copying stale CLI flags.
