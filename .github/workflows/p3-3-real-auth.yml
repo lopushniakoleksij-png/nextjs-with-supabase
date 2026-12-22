@@ -4,9 +4,24 @@ on:
   pull_request:
     paths:
       - ".github/workflows/p3-3-real-auth.yml"
-      - "supabase/tests/p3_3_*"
+      - ".github/workflows/ci.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.mjs"
+      - "lib/auth/**"
+      - "lib/supabase/**"
+      - "app/auth/**"
       - "app/merchant/**"
-      - "app/actions/merchant-office.ts"
+      - "app/admin/**"
+      - "app/actions/**"
+      - "app/page.tsx"
+      - "app/stores/**"
+      - "app/store/**"
+      - "app/go/**"
+      - "components/**"
+      - "supabase/migrations/**"
+      - "supabase/tests/p3_3_*"
+      - "tests/**"
 
 permissions:
   contents: read
