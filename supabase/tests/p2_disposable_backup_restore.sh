@@ -68,6 +68,10 @@ SQL
 psql --dbname="$source_db" -Atqc "$snapshot_sql" > "$before"
 psql --dbname="$restored_db" -Atqc "$snapshot_sql" > "$after"
 cmp -s "$before" "$after" || { echo 'RESTORE_COMPARISON=FAIL' >&2; exit 1; }
+# Exercise the reusable metadata-only, read-only pre-backup check on restored synthetic data.
+psql -v ON_ERROR_STOP=1 --dbname="$restored_db" \
+ -f supabase/tests/p0_readonly_backup_preflight.sql >/dev/null
+echo 'READONLY_BACKUP_PREFLIGHT_SYNTHETIC=PASS'
 psql -v ON_ERROR_STOP=1 --dbname="$restored_db" <<'SQL' >/dev/null
 do $assert$
 begin
