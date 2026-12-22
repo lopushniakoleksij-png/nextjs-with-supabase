@@ -42,14 +42,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install PostgreSQL 17 client utilities
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y postgresql-client-17
-          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
-
       - name: Rehearse synthetic SQL backup, restore, RLS, permissions and disabled-store safety
-        run: bash supabase/tests/p2_disposable_backup_restore.sh
+        run: |
+          docker run --rm --network host \
+            --read-only --tmpfs /tmp:rw,nosuid,size=64m \
+            -v "$GITHUB_WORKSPACE:/work:ro" \
+            -w /work \
+            -e PGHOST=127.0.0.1 \
+            -e PGPORT=5432 \
+            -e PGUSER=postgres \
+            -e PGPASSWORD=postgres \
+            -e PGDATABASE=offqira_recovery_source \
+            -e OFFQIRA_CI_DISPOSABLE_ONLY=yes \
+            postgres:17 \
+            bash supabase/tests/p2_disposable_backup_restore.sh
 
       - name: Confirm this workflow did not touch production
         run: |
